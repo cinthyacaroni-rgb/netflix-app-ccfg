@@ -12,6 +12,8 @@ Credenciales: se leen de st.secrets (archivo .streamlit/secrets.toml en local
 o "Secrets" en Streamlit Community Cloud). Nunca se suben al repositorio.
 """
 
+import json
+
 import pandas as pd
 import psycopg2
 import streamlit as st
@@ -54,8 +56,16 @@ FILMES_INICIALES = [
 # ---------------------------------------------------------------------------
 @st.cache_resource
 def conectar_firestore():
-    """Cliente de Firestore a partir de la cuenta de servicio guardada en st.secrets."""
-    credenciales = service_account.Credentials.from_service_account_info(dict(st.secrets["firebase"]))
+    """Cliente de Firestore a partir de la cuenta de servicio guardada en st.secrets.
+
+    Acepta el JSON de la cuenta de servicio pegado tal cual (firebase_json)
+    o sus campos como tabla TOML ([firebase]).
+    """
+    if "firebase_json" in st.secrets:
+        info = json.loads(st.secrets["firebase_json"])
+    else:
+        info = dict(st.secrets["firebase"])
+    credenciales = service_account.Credentials.from_service_account_info(info)
     return firestore.Client(credentials=credenciales, project=credenciales.project_id)
 
 
